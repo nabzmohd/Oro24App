@@ -11,10 +11,7 @@ export default function Dashboard({ navigation }) {
     const [services, setServices] = useState([]);
     const [activeCat, setActiveCat] = useState(null);
     const [loading, setLoading] = useState(false);
-
-
     useEffect(() => { fetchCategories(); }, []);
-
 
     async function fetchCategories() {
         const cats = await getCategories();
@@ -34,18 +31,32 @@ export default function Dashboard({ navigation }) {
 
 
     return (
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#f6f6f6' }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#f6f6f6' }} edges={['top']}>
             <ScrollView contentContainerStyle={{ padding: 16 }}>
                 <Image source={require('../../assets/banner.jpg')} style={styles.banner} />
                 <Text style={styles.secTitle}>Our Services</Text>
-                <FlatList data={categories} horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 18 }} keyExtractor={(i, idx) => String(i?.ServiceMasterID ?? i?.Id ?? idx)} renderItem={({ item }) => (
-                    <CategoryChip title={item?.ServiceMasterName || item?.Name} active={activeCat?.ServiceMasterID === item?.ServiceMasterID} onPress={() => selectCategory(item)} />
-                )} />
-
+                <FlatList
+                    data={categories}
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={{ marginBottom: 18 }}
+                    keyExtractor={(i, idx) => String(i?.ServiceMasterID ?? i?.Id ?? idx)}
+                    renderItem={({ item }) => {
+                        const iconUrl = item?.IconPath ? `https://o24living.com${item.IconPath}` : null;
+                        return (
+                            <CategoryChip
+                                title={item?.ServiceMasterName || item?.Name}
+                                iconUrl={iconUrl}
+                                active={activeCat?.ServiceMasterID === item?.ServiceMasterID}
+                                onPress={() => { selectCategory(item); console.log(item); }}
+                            />
+                        );
+                    }}
+                />
 
                 <Text style={styles.secTitle}>Service Type</Text>
                 <FlatList data={services} keyExtractor={(i, idx) => String(i?.ServiceID ?? i?.Id ?? idx)} renderItem={({ item }) => (
-                    <ServiceCard item={item} onPress={() => navigation.navigate('ServiceDetail', { service: item })} />
+                    <ServiceCard item={item} onPress={() => { navigation.navigate('ServiceDetail', { service: item }); console.log(item) }} />
                 )} />
             </ScrollView>
         </SafeAreaView>
@@ -55,5 +66,5 @@ export default function Dashboard({ navigation }) {
 
 const styles = StyleSheet.create({
     banner: { width: '100%', height: 150, borderRadius: 12, marginBottom: 16 },
-    secTitle: { fontSize: 18, fontWeight: '600', marginBottom: 12 }
+    secTitle: { fontSize: 16, fontWeight: '400', marginBottom: 12 }
 });

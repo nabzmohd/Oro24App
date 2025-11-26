@@ -21,7 +21,14 @@ function MainTabs() {
         headerShown: false,
         tabBarActiveTintColor: '#b08a2f',
         tabBarInactiveTintColor: '#666',
-        tabBarStyle: { height: Platform.OS === 'ios' ? 86 : 60, paddingBottom: Platform.OS === 'ios' ? 20 : 8 },
+        tabBarStyle: {
+          height: 60,
+          backgroundColor: '#fff',
+          borderTopColor: '#eee',
+          borderTopWidth: 1,
+          paddingBottom: Platform.OS === 'ios' ? 14 : 20,
+          paddingTop: 6,
+        },
         tabBarLabelStyle: { fontSize: 12 },
       }}
     >
@@ -29,7 +36,7 @@ function MainTabs() {
         name="Home"
         component={DashboardScreen}
         options={{
-          tabBarLabel: 'Home',
+          tabBarLabel: '',
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="home-outline" color={color} size={size ?? 22} />
           ),
@@ -39,7 +46,7 @@ function MainTabs() {
         name="Profile"
         component={ProfileScreen}
         options={{
-          tabBarLabel: 'Profile',
+          tabBarLabel: '',
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="account-circle-outline" color={color} size={size ?? 22} />
           ),
@@ -55,7 +62,14 @@ export default function App() {
       <Stack.Navigator initialRouteName="Login" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Main" component={MainTabs} />
-        <Stack.Screen name="ServiceDetail" component={ServiceDetailScreen} options={{ headerShown: true, title: 'Service Detail' }} />
+        <Stack.Screen
+          name="ServiceDetail"
+          component={ServiceDetailScreen}
+          options={{
+            headerShown: true,
+            title: 'Service Detail',
+          }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
