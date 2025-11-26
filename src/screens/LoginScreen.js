@@ -11,7 +11,8 @@ export default function LoginScreen({ navigation }) {
         try {
             await login(email, password);
             setLoading(false);
-            navigation.replace('Dashboard');
+            // navigation.replace('Dashboard');
+            navigation.replace('Main');
         } catch (err) {
             setLoading(false);
             alert(err.message || 'Login failed');
