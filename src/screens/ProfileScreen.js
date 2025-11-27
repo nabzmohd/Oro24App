@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import {
   View,
   Text,
@@ -10,12 +10,13 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AuthContext } from '../../App';
 
 export default function ProfileScreen({ navigation }) {
   const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState(null);
-console.log(profile)
 
+const { signOut } = useContext(AuthContext);
   useEffect(() => { loadProfile(); }, []);
 
   async function loadProfile() {
@@ -46,34 +47,30 @@ console.log(
   const email = profile.CustomerEmail;
   const initials = `${profile.FirstName?.[0] ?? ''}${profile.LastName?.[0] ?? ''}`;
 
-  const handleLogout = () => {
-    Alert.alert('Logout', 'Are you sure you want to logout?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Logout',
-        style: 'destructive',
-        onPress: async () => {
-          setLoading(true);
-          try {
-            await AsyncStorage.removeItem('oro24_token');
-            await AsyncStorage.removeItem('oro24_profile');
 
-            const parent = navigation.getParent();
-            (parent ?? navigation).reset({
-              index: 0,
-              routes: [{ name: 'Login' }],
-            });
-
-          } catch (err) {
-            console.error('Logout error', err);
-            Alert.alert('Error', 'Unable to logout. Please try again.');
-          } finally {
-            setLoading(false);
-          }
-        },
+const handleLogout = () => {
+  Alert.alert('Logout', 'Are you sure you want to logout?', [
+    { text: 'Cancel', style: 'cancel' },
+    {
+      text: 'Logout',
+      style: 'destructive',
+      onPress: async () => {
+        setLoading(true);
+        try {
+          // call centralized signOut -- it clears storage and updates auth state
+          await signOut();
+          // no manual navigation required: app will switch to Auth stack
+        } catch (err) {
+          console.error('Logout error', err);
+          Alert.alert('Error', 'Unable to logout. Please try again.');
+        } finally {
+          setLoading(false);
+        }
       },
-    ]);
-  };
+    },
+  ]);
+};
+
 
   return (
     <SafeAreaView style={styles.safe}>

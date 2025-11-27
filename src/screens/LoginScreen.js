@@ -1,23 +1,69 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, KeyboardAvoidingView, Platform } from 'react-native';
+import React, { useContext, useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { login } from '../utils/api';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AuthContext } from '../../App';
 export default function LoginScreen({ navigation }) {
     const [email, setEmail] = useState('test_oro@yopmail.com');
     const [password, setPassword] = useState('*123@Abc');
     const [loading, setLoading] = useState(false);
-    const handleLogin = async () => {
-        setLoading(true);
-        try {
-            await login(email, password);
-            setLoading(false);
-            navigation.replace('Main');
-        } catch (err) {
-            setLoading(false);
-            alert(err.message || 'Login failed');
-        }
+
+    const auth = useContext(AuthContext);
+const handleLogin = async () => {
+  setLoading(true);
+  try {
+    const result = await login(email, password); // may return structured result or throw
+    // sign in via context (auth.signIn handles storing token/profile)
+    await auth.signIn(result);
+    // no manual navigation needed; auth state triggers navigation change
+  } catch (err) {
+    console.log('Login error raw:', err);
+
+    // default message
+    let userMessage = 'Login failed. Please try again.';
+
+    // helper to check for Bad Request (400) patterns
+    const isBadRequest = (e) => {
+      if (!e) return false;
+      // if it's a Response-like object
+      if (typeof e === 'object' && ('status' in e) && Number(e.status) === 400) return true;
+      // common server error shapes
+      if (e?.title && typeof e.title === 'string' && e.title.toLowerCase().includes('bad request')) return true;
+      if (e?.message && typeof e.message === 'string' && e.message.toLowerCase().includes('bad request')) return true;
+      // sometimes the error comes as a JSON object (the user-provided example)
+      if (e?.status && Number(e.status) === 400) return true;
+      return false;
     };
-    return (
+
+    // If it's exactly a 400 / Bad Request -> show Invalid credentials
+    if (isBadRequest(err)) {
+      userMessage = 'Invalid credentials. Please check your email and password.';
+    } else if (err && typeof err === 'object') {
+      // try common fields for server messages
+      if (err?.message && typeof err.message === 'string') {
+        userMessage = err.message;
+      } else if (err?.Message && typeof err.Message === 'string') {
+        userMessage = err.Message;
+      } else if (err?.data && (err.data?.Message || err.data?.message)) {
+        userMessage = err.data.Message ?? err.data.message;
+      } else {
+        // fallback to stringified object for debugging-friendly message (shorten it)
+        try {
+          const s = JSON.stringify(err);
+          userMessage = s.length > 200 ? s.slice(0, 200) + '...' : s;
+        } catch (e2) {
+          userMessage = String(err);
+        }
+      }
+    } else if (typeof err === 'string') {
+      userMessage = err;
+    }
+
+    Alert.alert('Login failed', userMessage);
+  } finally {
+    setLoading(false);
+  }
+};    return (
         <SafeAreaView style={styles.safe}>
             <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
                 <Image source={require('../../assets/logo.jpeg')} style={styles.logo} />
