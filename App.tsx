@@ -1,18 +1,16 @@
-// App.tsx
-import 'react-native-gesture-handler';
-import React, { useEffect, useState, useMemo, createContext, JSX } from 'react';
-import { Platform, View, ActivityIndicator, StatusBar } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import React, { createContext, JSX, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, StatusBar, View } from 'react-native';
+import 'react-native-gesture-handler';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-
-import LoginScreen from './src/screens/LoginScreen';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import DashboardScreen from './src/screens/DashboardScreen';
-import ServiceDetailScreen from './src/screens/ServiceDetailScreen';
+import LoginScreen from './src/screens/LoginScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import ServiceDetailScreen from './src/screens/ServiceDetailScreen';
 
 // storage keys
 const TOKEN_KEY = 'oro24_token';
@@ -28,8 +26,8 @@ export type AuthContextType = {
   user: any | null;
   /**
    * signIn can accept either:
-   *  - a raw response object from login helper (with token/profile inside)
-   *  - or explicit (token, profile) args.
+   * - a raw response object from login helper (with token/profile inside)
+   * - or explicit (token, profile) args.
    */
   signIn: (tokenOrRaw?: any, profileObj?: any) => Promise<void>;
   signOut: () => Promise<void>;
@@ -41,11 +39,18 @@ export type AuthContextType = {
  */
 export const AuthContext = createContext<AuthContextType>({
   user: null,
-  signIn: async () => {},
-  signOut: async () => {},
+  signIn: async () => { },
+  signOut: async () => { },
 });
 
+/**
+ *  MainTabs component updated to use useSafeAreaInsets
+ */
 function MainTabs() {
+  // 1. Get the bottom inset (safe area height at the bottom)
+  const insets = useSafeAreaInsets();
+  const bottomInset = insets.bottom;
+
   return (
     <Tab.Navigator
       initialRouteName="Home"
@@ -54,12 +59,11 @@ function MainTabs() {
         tabBarActiveTintColor: '#b08a2f',
         tabBarInactiveTintColor: '#666',
         tabBarStyle: {
-          height: 60,
+          height: 60 + bottomInset, // 2. Add bottomInset to the base height
           backgroundColor: '#fff',
           borderTopColor: '#eee',
           borderTopWidth: 1,
-          paddingBottom: Platform.OS === 'ios' ? 14 : 12,
-          paddingTop: 6,
+          paddingBottom: bottomInset + 12, paddingTop: 6,
         },
         tabBarLabelStyle: { fontSize: 12 },
       }}
@@ -116,11 +120,6 @@ export default function App(): JSX.Element {
   const authContext = useMemo<AuthContextType>(
     () => ({
       user,
-      /**
-       * signIn(tokenOrRaw, profileObj)
-       * - tokenOrRaw can be a string token or the raw login response object
-       * - profileObj is an optional explicit profile object
-       */
       signIn: async (tokenOrRaw?: any, profileObj?: any) => {
         try {
           const token =
