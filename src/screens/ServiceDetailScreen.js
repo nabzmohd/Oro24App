@@ -1,4 +1,3 @@
-// src/screens/ServiceDetailScreen.js
 import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
@@ -22,6 +21,7 @@ export default function ServiceDetailScreen({ route }) {
   const [details, setDetails] = useState(null);
   const [loading, setLoading] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
+  const [failedImages, setFailedImages] = useState(new Set());
   const carouselRef = useRef(null);
 
   useEffect(() => {
@@ -34,6 +34,8 @@ export default function ServiceDetailScreen({ route }) {
     try {
       const det = await getServiceDetails(serviceParam?.ServiceID ?? serviceParam?.Id);
       setDetails(det || null);
+      // reset failed images when loading new details
+      setFailedImages(new Set());
     } catch (err) {
       console.warn('Failed to load service details', err);
       setDetails(null);
@@ -91,6 +93,15 @@ export default function ServiceDetailScreen({ route }) {
     );
   }
 
+  // helper to mark an index as failed
+  const markImageFailed = (index) => {
+    setFailedImages((prev) => {
+      const next = new Set(prev);
+      next.add(index);
+      return next;
+    });
+  };
+
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
       <ScrollView contentContainerStyle={{ padding: 10 }}>
@@ -117,9 +128,23 @@ export default function ServiceDetailScreen({ route }) {
                   showsHorizontalScrollIndicator={false}
                   onViewableItemsChanged={onViewableItemsChanged}
                   viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
-                  renderItem={({ item }) => (
-                    <Image source={{ uri: item }} style={styles.image} resizeMode="cover" />
-                  )}
+                  renderItem={({ item, index }) => {
+                    // choose remote or fallback local based on failedImages
+                    const useLocalFallback = failedImages.has(index);
+                    const source = useLocalFallback ? require('../../assets/noimage.png') : { uri: item };
+
+                    return (
+                      <Image
+                        source={source}
+                        style={styles.image}
+                        resizeMode="cover"
+                        onError={() => {
+                          // if remote failed, mark this index so next render uses local fallback
+                          markImageFailed(index);
+                        }}
+                      />
+                    );
+                  }}
                 />
 
                 {/* DOTS */}
@@ -148,7 +173,7 @@ export default function ServiceDetailScreen({ route }) {
           {/* FEATURES — alphabetical (a., b., c.) */}
           <Text style={[styles.sectionTitle, { marginTop: 12 }]}>What's Included:</Text>
 
-          <View style={{ marginTop: 6 ,marginLeft:10}}>
+          <View style={{ marginTop: 6, marginLeft: 10 }}>
             {features.length ? (
               features.map((f, index) => {
                 const label = String.fromCharCode(97 + index); // a, b, c...
@@ -168,7 +193,7 @@ export default function ServiceDetailScreen({ route }) {
 
           {/* ADD BUTTON */}
           <TouchableOpacity style={styles.addBtn}>
-            <Ionicons name="add-circle-outline"  size={20} />
+            <Ionicons name="add-circle-outline" size={20} />
             <Text style={styles.addBtnText}>ADD</Text>
           </TouchableOpacity>
 
@@ -184,15 +209,15 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '700', flex: 1, marginRight: 8 },
   price: { fontSize: 16, fontWeight: '700', color: '#222' },
 
-  image: { width: SCREEN_WIDTH - 32, height: 180, borderRadius: 8, marginBottom: 6 },
+  image: { width: SCREEN_WIDTH - 50, height: 180, borderRadius: 8, marginBottom: 6 },
 
   sectionTitle: { fontWeight: '600', marginTop: 14, fontSize: 16 },
-  description: { color: '#666', marginTop: 8, lineHeight: 18,fontSize:12 },
+  description: { color: '#666', marginTop: 8, lineHeight: 18, fontSize: 12 },
 
   // alphabetical list
   listRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 6 },
   listLabel: { fontWeight: '700', fontSize: 12, marginRight: 6, color: '#444', width: 16 },
-  listText: { flex: 1, color: '#555', fontSize: 12,  },
+  listText: { flex: 1, color: '#555', fontSize: 12 },
 
   // ADD button
   addBtn: {
@@ -205,7 +230,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 16,
   },
-  addBtnText: {marginLeft:10, fontWeight: '700', fontSize: 16, color: '#222' },
+  addBtnText: { marginLeft: 10, fontWeight: '700', fontSize: 16, color: '#222' },
 
   // dots
   dotsRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 6 },
