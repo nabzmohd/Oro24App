@@ -33,7 +33,7 @@ export default function Dashboard({ navigation }) {
     return (
         <SafeAreaView style={{ flex: 1, backgroundColor: '#f6f6f6' }} edges={['top']}>
             <ScrollView contentContainerStyle={{ padding: 16 }}>
-                <Image source={require('../../assets/banner.jpg')} style={styles.banner} />
+                     <Image source={require('../../assets/banner.jpeg')} style={styles.banner} />
                 <Text style={styles.secTitle}>Our Services</Text>
                 <FlatList
                     data={categories}

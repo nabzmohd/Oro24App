@@ -20,7 +20,7 @@ export default function LoginScreen({ navigation }) {
     return (
         <SafeAreaView style={styles.safe}>
             <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
-                <Image source={require('../../assets/logo.jpg')} style={styles.logo} />
+                <Image source={require('../../assets/logo.jpeg')} style={styles.logo} />
                 <Text style={styles.title}>LOGIN</Text>
                 <View style={styles.form}>
                     <TextInput placeholder="E-mail" value={email} onChangeText={setEmail} style={styles.input} placeholderTextColor="#bfbfbf" />
@@ -43,7 +43,7 @@ export default function LoginScreen({ navigation }) {
 const styles = StyleSheet.create({
     safe: { flex: 1, backgroundColor: '#2e2e2e' },
     container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-    logo: { width: 220, height: 80, resizeMode: 'contain', marginBottom: 20 },
+    logo: { width: 220, height: 150, resizeMode: 'contain', marginBottom: 20 },
     title: { color: '#fff', fontSize: 28, marginBottom: 20, letterSpacing: 3 },
     form: { width: '100%' },
     input: { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#666', borderRadius: 40, paddingVertical: 14, paddingHorizontal: 20, color: '#fff', marginBottom: 12 },

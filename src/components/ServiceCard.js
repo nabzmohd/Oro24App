@@ -12,11 +12,6 @@ export default function ServiceCard({ item, onPress }) {
         ? { uri: remoteImage }
         : require('../../assets/service.jpg'); // local fallback
 
-    const priceLabel =
-        item?.BasePrice !== undefined && item?.BasePrice !== null
-            ? `AED ${item.BasePrice}${item?.PricingUnit ? ` / ${item.PricingUnit}` : ''}`
-            : 'N/A';
-
     const duration = item?.EstimatedDuration ?? '—';
     const teamSize = item?.TeamSize ?? '—';
     const propertyType = item?.PropertyType ?? '';
@@ -51,7 +46,7 @@ export default function ServiceCard({ item, onPress }) {
                     </Text>
                 </View>
             </View>
-            <View style={{borderWidth:0.2,marginVertical:10,borderColor:'#D4D4D4'}}></View>
+            <View style={{borderWidth:0.2,marginVertical:5,borderColor:'#D4D4D4'}}></View>
             <View style={styles.badgesRow}>
                 <View style={styles.badge}>
                      <Ionicons name="time-outline"  size={10} />
@@ -82,8 +77,8 @@ const styles = StyleSheet.create({
         elevation: 2,
     },
     image: {
-        width: 110,
-        height: 110,
+        width: 100,
+        height: 100,
         backgroundColor: '#eee',
         borderRadius: 12,
     },
@@ -135,7 +130,8 @@ const styles = StyleSheet.create({
         backgroundColor: '#f2f2f2',
         marginRight: 6,
         flexDirection:'row',
-        justifyContent:'center',alignItems:'center'
+        justifyContent:'center',alignItems:'center',
+        marginVertical:2
     },
     badgeText: {
         color: '#666',
